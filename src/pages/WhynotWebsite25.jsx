@@ -1,4 +1,7 @@
 import React, { useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import OptimizedImage from '../components/OptimizedImage';
+import LazyVideo from '../components/LazyVideo';
 
 const WhynotWebsite = () => {
   const scrollRef = useRef(null);
@@ -15,11 +18,10 @@ const WhynotWebsite = () => {
 
   return (
     <div className='detail-page'>
-      {/* <ScrollToTop /> */}
       <div className='detail-padding' />
 
         <div className='page__container'>
-          <h2 className='page__title'>WHYNOT News Magazine Website Design</h2>
+          <h1 className='page__title'>WHYNOT News Magazine Website Design</h1>
           
           <div className='page__text'>
             <p className='page__intro'>
@@ -43,10 +45,11 @@ const WhynotWebsite = () => {
           </div>
         </div>
 
-        <video playsInline loop muted autoPlay style={{width:'100%'}}>
-            <source src='/wainao-redesign/wainao-design-1.mp4' type="video/mp4" />
-                        Your browser does not support the video tag.
-                      </video>
+        <LazyVideo
+          src='/wainao-redesign/wainao-design-1.mp4'
+          aria-label='WHYNOT redesigned homepage walkthrough video'
+          style={{width:'100%'}}
+        />
 
         <div className='detail-padding' />
 
@@ -59,7 +62,7 @@ const WhynotWebsite = () => {
           </div>
         </div>
 
-        <img src='/wainao-redesign/wainao-design-2.jpg' />
+        <OptimizedImage src='/wainao-redesign/wainao-design-2.jpg' alt='WHYNOT website redesign modular component system overview' eager />
 
         
         <div className='page__container'>
@@ -70,7 +73,7 @@ const WhynotWebsite = () => {
   
             </p>
             <b>
-              Visit the website: <a href='https://www.wainao.me/' target='_blank' style={{ fontStyle:'italic', textDecoration:'none', color:'var(--darkblue)', borderBottom:'0.5px dotted var(--darkblue)' }}>www.wainao.me</a>
+              Visit the website: <a href='https://www.wainao.me/' target='_blank' rel='noopener noreferrer' style={{ fontStyle:'italic', textDecoration:'none', color:'var(--darkblue)', borderBottom:'0.5px dotted var(--darkblue)' }}>www.wainao.me</a>
             </b>
         </div>
         <div>
@@ -92,11 +95,11 @@ const WhynotWebsite = () => {
           <h3 style={{ gridColumn:'1 / span 2' }}>Article Hub</h3>
           <div>
             <p>Before</p>
-            <img src='/wainao-redesign/wainao-a-before.jpg' />
+            <OptimizedImage src='/wainao-redesign/wainao-a-before.jpg' alt='WHYNOT article hub before redesign' />
           </div>
           <div>
             <p style={{color:'#F5C157'}}>After</p>
-            <img src='/wainao-redesign/wainao-a-after.jpg' />
+            <OptimizedImage src='/wainao-redesign/wainao-a-after.jpg' alt='WHYNOT article hub after redesign' />
           </div>
         </div>
 
@@ -128,7 +131,7 @@ const WhynotWebsite = () => {
             </div>
 
             <div style={{ gridColumn: 'span 2', border:'0.5px solid #919297' }}>
-              <img src='/wainao-redesign/wainao-redesign-wip-1.jpg' />
+              <OptimizedImage src='/wainao-redesign/wainao-redesign-wip-1.jpg' alt='WHYNOT redesigned information architecture and site map diagram' />
             </div>
           </div>
         
@@ -138,12 +141,12 @@ const WhynotWebsite = () => {
           <h3 style={{ gridColumn:'1 / span 2' }}>Navigation</h3>
           <div>
             <p>Before</p>
-            <img src='/wainao-redesign/wainao-b-before.jpg' />
+            <OptimizedImage src='/wainao-redesign/wainao-b-before.jpg' alt='WHYNOT navigation menu before redesign' />
           </div>
           <div>
             <p style={{color:'#F5C157'}}>After</p>
-            <img src='/wainao-redesign/wainao-b-after.jpg' />
-            <img src='/wainao-redesign/wainao-b-after-2.jpg' />
+            <OptimizedImage src='/wainao-redesign/wainao-b-after.jpg' alt='WHYNOT navigation menu after redesign' />
+            <OptimizedImage src='/wainao-redesign/wainao-b-after-2.jpg' alt='WHYNOT expanded navigation categories after redesign' />
           </div>
         </div>
 
@@ -153,12 +156,12 @@ const WhynotWebsite = () => {
             ref={scrollRef}
             onScroll={handleScroll}
           >
-            <div><p>Video Story Page</p><img src='/wainao-redesign/wainao-design-3.jpg' /></div>
-            <div><p>Editorial Story Page</p><img src='/wainao-redesign/wainao-design-4.jpeg' /></div>
-            <div><p>Editorial Subcategory: Special Reports</p><img src='/wainao-redesign/wainao-design-5.jpeg' /></div>
-            <div><p>Video Hub</p><img src='/wainao-redesign/wainao-design-6.jpg' /></div>
-            <div><p>Video Subcategory: Short-form</p><img src='/wainao-redesign/wainao-design-7.jpg' /></div>
-            <div><p>Video Series Hub</p><img src='/wainao-redesign/wainao-design-8.jpg' /></div>
+            <div><p>Video Story Page</p><OptimizedImage src='/wainao-redesign/wainao-design-3.jpg' alt='WHYNOT Video Story Page design' /></div>
+            <div><p>Editorial Story Page</p><OptimizedImage src='/wainao-redesign/wainao-design-4.jpeg' alt='WHYNOT Editorial Story Page design' /></div>
+            <div><p>Editorial Subcategory: Special Reports</p><OptimizedImage src='/wainao-redesign/wainao-design-5.jpeg' alt='WHYNOT Editorial Subcategory Special Reports page design' /></div>
+            <div><p>Video Hub</p><OptimizedImage src='/wainao-redesign/wainao-design-6.jpg' alt='WHYNOT Video Hub page design' /></div>
+            <div><p>Video Subcategory: Short-form</p><OptimizedImage src='/wainao-redesign/wainao-design-7.jpg' alt='WHYNOT Video Subcategory Short-form page design' /></div>
+            <div><p>Video Series Hub</p><OptimizedImage src='/wainao-redesign/wainao-design-8.jpg' alt='WHYNOT Video Series Hub page design' /></div>
           </div>
           {showTip &&
             (<div className='page__tip'>Scroll right for more <span>→</span></div>)
@@ -170,14 +173,9 @@ const WhynotWebsite = () => {
             <p className='page__intro'>The redesign of WHYNOT’s website transformed a fragmented platform into a cohesive, flexible, and user-centered experience. By resolving structural pain points, streamlining navigation, and introducing a scalable design system, we created a site that not only reflects the publication’s bold editorial voice and diverse content formats, but also supports future growth. The improved architecture empowers users to explore stories with greater ease and depth—reinforcing WHYNOT’s mission to inform and connect a global Chinese-speaking audience.</p></div>
         </div>
 
-
-
-        
-
         <div className='detail-padding'/>
-        <a href='/' className='nav'>↼ Back</a>
+        <Link to='/' className='nav'>↼ Back</Link>
         <div className='detail-padding'/>
-      
 
     </div>
   )

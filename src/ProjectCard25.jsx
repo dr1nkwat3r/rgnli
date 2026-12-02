@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import ReactGA from 'react-ga4';
 import projects from './data/projects.json';
+import OptimizedImage from './components/OptimizedImage';
+import LazyVideo from './components/LazyVideo';
+import { trackEvent } from './analytics';
 
 import OutIcon from './diagonal-arrow.svg';
 import RightArrow from './rightarrow.svg';
-
-const TRACKING_ID = 'G-EKSDMFT1B3';
-ReactGA.initialize(TRACKING_ID);
 
 const ProjectCard25 = () => {
   const scrollRefs = useRef([]);
@@ -21,8 +20,11 @@ const ProjectCard25 = () => {
   };
 
   useEffect(() => {
+    const containers = scrollRefs.current;
+    const cleanups = [];
+
     const handleScroll = (projectIndex) => {
-      const container = scrollRefs.current[projectIndex];
+      const container = containers[projectIndex];
       if (!container) return;
 
       const scrollWidth = container.scrollWidth;
@@ -43,28 +45,32 @@ const ProjectCard25 = () => {
     };
 
     projects.forEach((_, index) => {
-      const container = scrollRefs.current[index];
-      if (container) {
-        container.addEventListener('scroll', () => handleScroll(index));
-        handleScroll(index); // Initial check
+      const container = containers[index];
+      if (!container) return;
 
-        const media = container.querySelectorAll("img, video");
-        media.forEach((el) =>
-          el.addEventListener("load", () => handleScroll(index), { once: true })
-        );
-      }
+      const onScroll = () => handleScroll(index);
+      container.addEventListener('scroll', onScroll, { passive: true });
+      handleScroll(index); // Initial check
+
+      const media = container.querySelectorAll('img, video');
+      media.forEach((el) => {
+        el.addEventListener('load', onScroll, { once: true });
+        el.addEventListener('loadedmetadata', onScroll, { once: true });
+      });
+
+      cleanups.push(() => {
+        container.removeEventListener('scroll', onScroll);
+        media.forEach((el) => {
+          el.removeEventListener('load', onScroll);
+          el.removeEventListener('loadedmetadata', onScroll);
+        });
+      });
     });
 
     return () => {
-      projects.forEach((_, index) => {
-        const container = scrollRefs.current[index];
-        if (container) {
-          container.removeEventListener('scroll', () => handleScroll(index));
-        }
-      })
+      cleanups.forEach((fn) => fn());
     };
-  }, [projects]);
-
+  }, []);
 
   return (
     <div>
@@ -84,50 +90,34 @@ const ProjectCard25 = () => {
                   <div
                     key={i}
                     className="image-scroll__item"
-                    // style={{
-                    //   width: project.media.length === 1 ? '100%' : 'auto', 
-                    //   height: project.media.length === 1 ? '100%' : 'auto',
-                    //   overflow: project.media.length === 1 ? 'hidden' : 'auto'
-                    // }}
                       >
                     {item.type === 'image' ? (
-                      <img
+                      <OptimizedImage
                         src={item.src}
-                        alt={`Project ${i}`}
+                        alt={`${project.title} – preview ${i + 1}`}
+                        eager={index === 0 && i === 0}
                         style={{ height: project.media.length === 1 ? '100%' : '99%' }}
                       />
                     ) : (
-                      <video
-                        playsInline
-                        loop
-                        muted
-                        autoPlay
+                      <LazyVideo
+                        src={item.src}
+                        aria-label={`${project.title} – preview video ${i + 1}`}
                         style={{height:'99%'}}
-                      >
-                        <source src={item.src} type="video/mp4" />
-                        Your browser does not support the video tag.
-                      </video>
+                      />
                     )}
-
-                    
-
                 </div>
               ))}
               
             </div>
 
-            {/* {project.media.length > 1 && (
-              <button className="next-btn" onClick={() => handleNext(index)}>
-                <img src={RightArrow} alt='slide right' className='right-arrow' />
-              </button>
-            )} */}
-
               {project.media.length > 1 && !hideArrow[index] && (
                 <button
+                  type="button"
                   className="next-btn"
+                  aria-label={`Scroll ${project.title} gallery right`}
                   onClick={() => handleNext(index)}
                 >
-                  <img src={RightArrow} alt="slide right" className="right-arrow" />
+                  <img src={RightArrow} alt="" aria-hidden="true" className="right-arrow" />
                 </button>
               )}
 
@@ -137,12 +127,11 @@ const ProjectCard25 = () => {
           <div className="project__details">
             <h2 className='project__title'>{project.url ? (project.hasprojectpage ? 
               (<Link
-                  to={project.url} 
-                  onClick={(e) => {
-                    ReactGA.event({
-                      category: 'Project', 
-                      action: 'click - Project', 
-                      label: project.title,
+                  to={project.url.startsWith('/') ? project.url : `/${project.url}`} 
+                  onClick={() => {
+                    trackEvent('project_click', {
+                      project_title: project.title,
+                      link_type: 'internal',
                     });
                   }}
                   >
@@ -154,32 +143,22 @@ const ProjectCard25 = () => {
                   href={project.url} 
                   target='_blank' 
                   rel="noopener noreferrer" 
-                  onClick={(e) => {
-                    e.preventDefault();
-                    ReactGA.event({
-                        category: 'Project', 
-                        action: 'click - Project', 
-                        label: project.title
-                      });
-                      window.open(project.url, '_blank');
-                    }}
+                  onClick={() => {
+                    trackEvent('project_click', {
+                      project_title: project.title,
+                      link_type: 'external',
+                    });
+                  }}
                 >
-                        {project.title} <img src={OutIcon} alt='external link' className='out-icon' />
+                        {project.title} <img src={OutIcon} alt='' aria-hidden='true' className='out-icon' />
                 </a>
               </> )) : (<>{project.title}</>)}</h2>
             <p><span className='project__role' dangerouslySetInnerHTML={{ __html: project.role }}></span> ({project.year})</p>
 
-            {/* <p className="project__description">{project.description.split('\n').map((line, i) => (
-              <span key={i}>
-                {line}
-                <br />
-              </span>
-            ))}
-            </p> */}
             <p className="project__description">{project.description}</p>
 
-            {project.awards && project.awardLinks && project.awards.length === project.awardLinks.length && project.awards.map((award, index) => (
-              <a key={index} href={project.awardLinks[index]} className='project__award' target='_blank' rel='noopener noreferrer' >{award}</a>))}
+            {project.awards && project.awardLinks && project.awards.length === project.awardLinks.length && project.awards.map((award, awardIndex) => (
+              <a key={awardIndex} href={project.awardLinks[awardIndex]} className='project__award' target='_blank' rel='noopener noreferrer' >{award}</a>))}
 
           </div>
         </div>
